@@ -10,7 +10,7 @@
 	},
 	"require": {
 		"php": ">=7.4",
-		"woocommerce/action-scheduler": "^3.9"
+		"woocommerce/action-scheduler": "^4.2"
 	},
 	"config": {
 		"autoloader-suffix": "BiliMediaDedupler",

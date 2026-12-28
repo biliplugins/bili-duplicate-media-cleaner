@@ -1,25 +1,30 @@
 === Bili Media Dedupler ===
 Contributors: biliplugins
-Tags: duplicate images, media library, duplicate files, media cleaner, storage
-Requires at least: 6.6
+Tags: duplicate images, media library, duplicate files, wp-cli, storage
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Find duplicate images and files, remove them without breaking your posts, and restore them if you change your mind.
+Merge exact duplicate files in the media library. Undo it later without losing post edits. Exclude files by keyword, or clean up from WP-CLI.
 
 == Description ==
 
 **Bili Media Dedupler** finds files that were uploaded more than once and removes the extra copies. Posts that used a removed copy switch to the file you keep.
 
+It is made for sites that keep changing after a cleanup, and for people who manage sites from the command line:
+
+* **Undo doesn't roll back your posts.** Restoring a file changes back only the places that used it. Text you edited since stays, and so do images that always used the file you kept.
+* **Clean up from WP-CLI.** Scan, list and remove duplicates, and empty the trash, from a terminal or a script.
+* **You decide what is left alone.** Files that match your keywords are left out of scans and cleanups.
+
 **Features:**
 
 * Finds exact duplicates by comparing file contents (SHA-256), not file names.
-* Updates image blocks, classic content, featured images, WooCommerce product galleries and URLs in custom fields. Drafts, scheduled and private posts, synced patterns and templates are included.
+* Updates image blocks, classic content, gallery and playlist shortcodes, featured images, WooCommerce product galleries and URLs in custom fields. Drafts, scheduled and private posts, synced patterns and templates are included.
 * Moves removed copies to the plugin's own trash first. Restore them, or delete them for good.
-* Leaves out files that match keywords you choose.
 * Works in the background, so large libraries don't time out.
 * WP-CLI commands: `wp bili-dedupler scan`, `list-duplicates`, `remove-duplicates`, `empty-trash` and `config`.
 
@@ -38,7 +43,7 @@ Before a copy is moved to the trash, the plugin changes the posts that use it to
 
 = Can I undo it? =
 
-Yes. Restore the file from the Trash view under **Media → Duplicates**. The posts that used it switch back to it, and other edits you made to them stay.
+Yes. Restore the file from the Trash view under **Media → Duplicates**. The content, featured images and product galleries that used it switch back to it, and other edits you made stay. If you added or removed copies of the same image in a post since, that post's content keeps the file you kept, which looks the same. Custom fields also keep it.
 
 = Are files deleted at once? =
 

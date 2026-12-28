@@ -1,6 +1,6 @@
 # Bili Media Dedupler
 
-Free WordPress plugin for wordpress.org. Requires WordPress 6.6 and PHP 7.4. Text domain and slug: `bili-media-dedupler`.
+Free WordPress plugin for wordpress.org. Requires WordPress 6.9 and PHP 7.4. Text domain and slug: `bili-media-dedupler`.
 
 ## Commands
 

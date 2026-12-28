@@ -1,5 +1,6 @@
 bili-media-dedupler/.*
-bili-media-dedupler/CLAUDE.md
+*/CLAUDE.md
+*/AGENTS.md
 bili-media-dedupler/phpcs.xml.dist
 bili-media-dedupler/node_modules/*
 bili-media-dedupler/build/*

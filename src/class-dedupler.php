@@ -27,7 +27,7 @@ class Dedupler {
 	const TRASH_META_KEY = 'bilimd_trash';
 
 	/**
-	 * Post meta key recording which trashed attachments changed the post's content or featured image.
+	 * Post meta key recording which trashed attachments changed the post's content, featured image or gallery, and where.
 	 */
 	const BACKUP_META_KEY = 'bilimd_content_backup';
 
@@ -834,7 +834,7 @@ class Dedupler {
 		if ( $canonical_id > 0 ) {
 			$url_pairs         = self::get_variant_url_pairs( $attachment_id, $canonical_id );
 			$affected_post_ids = array_merge(
-				self::replace_in_posts( $attachment_id, $canonical_id, $url_pairs ),
+				self::replace_in_posts( $attachment_id, $canonical_id, $url_pairs, self::get_copies( $attachment_id, $canonical_id ) ),
 				self::replace_in_meta( $attachment_id, $canonical_id, $url_pairs )
 			);
 
@@ -991,25 +991,169 @@ class Dedupler {
 	}
 
 	/**
-	 * Replace URLs in a string, longest first, so one URL never changes the start of a longer one.
+	 * Every attachment holding the same file, with every URL each may have in stored content.
 	 *
-	 * @param string                $content Content.
-	 * @param array<string, string> $pairs   Old URL => new URL.
-	 * @return string
+	 * @param int $attachment_id Attachment ID.
+	 * @param int $canonical_id  Attachment kept.
+	 * @return array{ids: int[], urls: string[]}
 	 */
-	private static function replace_urls( string $content, array $pairs ): string {
-		if ( empty( $pairs ) || '' === $content ) {
-			return $content;
+	private static function get_copies( int $attachment_id, int $canonical_id ): array {
+		$ids  = array_values( array_unique( array_merge( array( $attachment_id, $canonical_id ), self::get_same_file_ids( $attachment_id ) ) ) );
+		$urls = array();
+		update_meta_cache( 'post', $ids );
+		foreach ( $ids as $id ) {
+			foreach ( array_merge( self::get_matchable_variant_urls( $id ), array( self::get_stored_variant_urls( $id ) ) ) as $by_size ) {
+				$urls = array_merge( $urls, array_values( $by_size ) );
+			}
 		}
 
-		uksort(
-			$pairs,
+		return array(
+			'ids'  => $ids,
+			'urls' => array_values( array_unique( array_filter( $urls, 'is_string' ) ) ),
+		);
+	}
+
+	/**
+	 * IDs of the attachments with the same file hash, itself included.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return int[]
+	 */
+	private static function get_same_file_ids( int $attachment_id ): array {
+		global $wpdb;
+
+		$hash = (string) get_post_meta( $attachment_id, self::HASH_META_KEY, true );
+		if ( ! self::is_valid_hash( $hash ) ) {
+			return array( $attachment_id );
+		}
+
+		return array_map( 'intval', (array) self::query( 'get_col', "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s ORDER BY post_id ASC", array( self::HASH_META_KEY, $hash ) ) );
+	}
+
+	/**
+	 * State of one replacement: what to replace, and which references were seen and changed.
+	 *
+	 * References to every copy of the file are numbered, so removing another copy never shifts the numbers.
+	 *
+	 * @param int                               $from_id   Attachment ID to replace.
+	 * @param int                               $to_id     Attachment ID to use.
+	 * @param array<string, string>             $url_pairs Old URL => new URL.
+	 * @param array{ids: int[], urls: string[]} $copies    Attachments and URLs to number.
+	 * @param int[]|null                        $only      Numbers that may change; null for all.
+	 * @return array
+	 */
+	private static function start_replacement( int $from_id, int $to_id, array $url_pairs, array $copies, ?array $only = null ): array {
+		$urls = array_unique( array_merge( array_map( 'strval', array_keys( $url_pairs ) ), $copies['urls'] ) );
+
+		// Longest first, so one URL never matches the start of a longer one.
+		usort(
+			$urls,
 			static function ( $a, $b ) {
-				return strlen( (string) $b ) <=> strlen( (string) $a );
+				return strlen( $b ) <=> strlen( $a );
 			}
 		);
 
-		return str_replace( array_keys( $pairs ), array_values( $pairs ), $content );
+		return array(
+			'pairs'   => array( (string) $from_id => (string) $to_id ) + $url_pairs,
+			'ids'     => array_fill_keys( array_merge( array( $from_id ), $copies['ids'] ), true ),
+			'urls'    => array_filter( $urls, 'strlen' ),
+			'only'    => null === $only ? null : array_fill_keys( $only, true ),
+			'total'   => 0,
+			'changed' => array(),
+		);
+	}
+
+	/**
+	 * Number one reference, and replace it when it may change.
+	 *
+	 * @param string $reference   Attachment ID or URL.
+	 * @param array  $replacement State from start_replacement().
+	 * @return string
+	 */
+	private static function replace_reference( string $reference, array &$replacement ): string {
+		$number = $replacement['total']++;
+		$new    = $replacement['pairs'][ $reference ] ?? $reference;
+		if ( $new === $reference || ( null !== $replacement['only'] && ! isset( $replacement['only'][ $number ] ) ) ) {
+			return $reference;
+		}
+		$replacement['changed'][] = $number;
+
+		return $new;
+	}
+
+	/**
+	 * Replace the URLs in a string.
+	 *
+	 * @param string $content     Content.
+	 * @param array  $replacement State from start_replacement().
+	 * @return string
+	 */
+	private static function replace_urls( string $content, array &$replacement ): string {
+		$found = array();
+		foreach ( $replacement['urls'] as $url ) {
+			if ( false !== strpos( $content, $url ) ) {
+				$found[] = preg_quote( $url, '/' );
+			}
+		}
+		if ( ! $found ) {
+			return $content;
+		}
+
+		$replaced = preg_replace_callback(
+			'/' . implode( '|', $found ) . '/',
+			static function ( $matches ) use ( &$replacement ) {
+				return self::replace_reference( $matches[0], $replacement );
+			},
+			$content
+		);
+
+		return is_string( $replaced ) ? $replaced : $content;
+	}
+
+	/**
+	 * Replace the URLs and attachment IDs in HTML.
+	 *
+	 * @param string $html        HTML.
+	 * @param string $id_pattern  Pattern matching an attachment ID.
+	 * @param array  $replacement State from start_replacement().
+	 * @return string
+	 */
+	private static function replace_in_html( string $html, string $id_pattern, array &$replacement ): string {
+		$html     = self::replace_in_shortcodes( self::replace_urls( $html, $replacement ), $replacement );
+		$replaced = preg_replace_callback(
+			$id_pattern,
+			static function ( $matches ) use ( &$replacement ) {
+				return isset( $replacement['ids'][ $matches[2] ] ) ? $matches[1] . self::replace_reference( $matches[2], $replacement ) : $matches[0];
+			},
+			$html
+		);
+
+		return is_string( $replaced ) ? $replaced : $html;
+	}
+
+	/**
+	 * Replace the attachment IDs listed in gallery and playlist shortcodes.
+	 *
+	 * @param string $html        HTML.
+	 * @param array  $replacement State from start_replacement().
+	 * @return string
+	 */
+	private static function replace_in_shortcodes( string $html, array &$replacement ): string {
+		$replace_id   = static function ( $matches ) use ( &$replacement ) {
+			return isset( $replacement['ids'][ $matches[0] ] ) ? self::replace_reference( $matches[0], $replacement ) : $matches[0];
+		};
+		$replace_list = static function ( $matches ) use ( $replace_id ) {
+			return $matches[1] . preg_replace_callback( '/\d+/', $replace_id, $matches[2] );
+		};
+		$replaced     = preg_replace_callback(
+			'/\[(?:gallery|playlist)\s[^\]]*\]/',
+			static function ( $matches ) use ( $replace_list ) {
+				return preg_replace_callback( '/(?<![\w-])((?:ids|include|exclude)\s*=\s*["\']?)([\d\s,]+)/', $replace_list, $matches[0] );
+			},
+			$html
+		);
+
+		return is_string( $replaced ) ? $replaced : $html;
 	}
 
 	/**
@@ -1038,9 +1182,10 @@ class Dedupler {
 	 * @param int                   $from_id   Duplicate's attachment ID.
 	 * @param int                   $to_id     Attachment kept.
 	 * @param array<string, string> $url_pairs Old URL => new URL.
+	 * @param array                 $copies    Result of get_copies().
 	 * @return int[] IDs of the posts changed.
 	 */
-	private static function replace_in_posts( int $from_id, int $to_id, array $url_pairs ): array {
+	private static function replace_in_posts( int $from_id, int $to_id, array $url_pairs, array $copies ): array {
 		global $wpdb;
 
 		$likes = array();
@@ -1050,17 +1195,32 @@ class Dedupler {
 		$post_types = array_values( array_unique( array_merge( get_post_types( array( 'public' => true ) ), array( 'wp_block', 'wp_template', 'wp_template_part', 'wp_navigation' ) ) ) );
 		$types_sql  = implode( ',', array_fill( 0, count( $post_types ), '%s' ) );
 		$likes_sql  = implode( ' OR ', array_fill( 0, count( $likes ), 'post_content LIKE %s' ) );
-		$sql        = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_type IN ({$types_sql}) AND post_status NOT IN ('trash','auto-draft','inherit') AND ({$likes_sql}) ORDER BY ID ASC LIMIT %d";
+
+		// Shortcodes list bare IDs, so read every post with one that holds the number.
+		foreach ( array( '[gallery', '[playlist' ) as $shortcode ) {
+			$likes_sql .= ' OR ( post_content LIKE %s AND post_content LIKE %s )';
+			array_push( $likes, '%' . $wpdb->esc_like( $shortcode ) . '%', '%' . $from_id . '%' );
+		}
+		$sql = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_type IN ({$types_sql}) AND post_status NOT IN ('trash','auto-draft','inherit') AND ({$likes_sql}) ORDER BY ID ASC LIMIT %d";
 
 		$changed = array();
 		$last_id = 0;
 		do {
 			$post_ids = array_map( 'intval', (array) self::query( 'get_col', $sql, array_merge( array( $last_id ), $post_types, $likes, array( self::POST_BATCH ) ) ) );
 			foreach ( $post_ids as $post_id ) {
-				$content = (string) get_post_field( 'post_content', $post_id, 'raw' );
-				$updated = self::replace_in_content( $content, $from_id, $to_id, $url_pairs );
+				$content     = (string) get_post_field( 'post_content', $post_id, 'raw' );
+				$replacement = self::start_replacement( $from_id, $to_id, $url_pairs, $copies );
+				$updated     = self::replace_in_content( $content, $replacement );
 				if ( $updated !== $content ) {
-					self::record_post_backup( $post_id, $from_id, 'content' );
+					self::record_post_backup(
+						$post_id,
+						$from_id,
+						'content',
+						array(
+							'total'   => $replacement['total'],
+							'changed' => $replacement['changed'],
+						)
+					);
 					self::save_post_content( $post_id, $updated );
 					$changed[] = $post_id;
 				}
@@ -1077,58 +1237,43 @@ class Dedupler {
 	/**
 	 * Replace one attachment by another in post content, block-aware.
 	 *
-	 * @param string                $content   Post content.
-	 * @param int                   $from_id   Attachment ID to replace.
-	 * @param int                   $to_id     Attachment ID to use.
-	 * @param array<string, string> $url_pairs Old URL => new URL.
+	 * @param string $content     Post content.
+	 * @param array  $replacement State from start_replacement().
 	 * @return string
 	 */
-	private static function replace_in_content( string $content, int $from_id, int $to_id, array $url_pairs ): string {
+	private static function replace_in_content( string $content, array &$replacement ): string {
 		if ( has_blocks( $content ) ) {
-			$updated = false;
-			$blocks  = self::replace_in_blocks( parse_blocks( $content ), $from_id, $to_id, $url_pairs, $updated );
+			$blocks = self::replace_in_blocks( parse_blocks( $content ), $replacement );
 
-			return $updated ? serialize_blocks( $blocks ) : $content;
+			return $replacement['changed'] ? serialize_blocks( $blocks ) : $content;
 		}
 
-		$replaced = preg_replace( '/(ids=["\']|id=["\']attachment_|wp-image-)(' . $from_id . ')(["\'\s>]|$)/', '${1}' . $to_id . '${3}', $content );
-
-		return self::replace_urls( is_string( $replaced ) ? $replaced : $content, $url_pairs );
+		return self::replace_in_html( $content, '/(ids=["\']|id=["\']attachment_|wp-image-)(\d+)(?=["\'\s>]|$)/', $replacement );
 	}
 
 	/**
 	 * Replace one attachment by another in block attributes and HTML, inner blocks included.
 	 *
-	 * @param array                 $blocks    Blocks from parse_blocks().
-	 * @param int                   $from_id   Attachment ID to replace.
-	 * @param int                   $to_id     Attachment ID to use.
-	 * @param array<string, string> $url_pairs Old URL => new URL.
-	 * @param bool                  $updated   Set to true when anything changed.
+	 * @param array $blocks      Blocks from parse_blocks().
+	 * @param array $replacement State from start_replacement().
 	 * @return array
 	 */
-	private static function replace_in_blocks( array $blocks, int $from_id, int $to_id, array $url_pairs, bool &$updated ): array {
+	private static function replace_in_blocks( array $blocks, array &$replacement ): array {
 		// Only whole `id`, `ids` and `data-id` names count, so `data-product-id="5"` is left alone.
-		$id_pattern = '/(wp-image-|attachment_|(?<![\w-])(?:data-)?ids?=["\']|(?<![\w-])ids?[:=])(' . $from_id . ')(["\'\s,}]|$)/';
-		$replace    = static function ( $html ) use ( $id_pattern, $to_id, $url_pairs, &$updated ) {
-			if ( ! is_string( $html ) || '' === $html ) {
-				return $html;
-			}
-			$new     = (string) preg_replace( $id_pattern, '${1}' . $to_id . '${3}', self::replace_urls( $html, $url_pairs ) );
-			$updated = $updated || $new !== $html;
-
-			return $new;
-		};
+		$id_pattern = '/(wp-image-|attachment_|(?<![\w-])(?:data-)?ids?=["\']|(?<![\w-])ids?[:=])(\d+)(?=["\'\s,}]|$)/';
 
 		foreach ( $blocks as &$block ) {
-			if ( ! empty( $block['attrs'] ) && self::replace_in_value( $block['attrs'], $from_id, $to_id, $url_pairs, false ) ) {
-				$updated = true;
+			if ( ! empty( $block['attrs'] ) ) {
+				self::replace_in_value( $block['attrs'], $replacement, false );
 			}
-			$block['innerHTML']    = $replace( $block['innerHTML'] ?? '' );
-			$block['innerContent'] = array_map( $replace, $block['innerContent'] ?? array() );
-			if ( ! empty( $block['innerBlocks'] ) ) {
-				$block['innerBlocks'] = self::replace_in_blocks( $block['innerBlocks'], $from_id, $to_id, $url_pairs, $updated );
+			// Only `innerContent` is saved; `innerHTML` repeats it.
+			foreach ( $block['innerContent'] as &$html ) {
+				$html = is_string( $html ) ? self::replace_in_html( $html, $id_pattern, $replacement ) : $html;
 			}
+			unset( $html );
+			$block['innerBlocks'] = self::replace_in_blocks( $block['innerBlocks'], $replacement );
 		}
+		unset( $block );
 
 		return $blocks;
 	}
@@ -1169,22 +1314,29 @@ class Dedupler {
 			ORDER BY pm.meta_id ASC
 			LIMIT %d';
 
+		// References in custom fields are not restored, so only the duplicate itself is looked for.
+		$copies = array(
+			'ids'  => array(),
+			'urls' => array(),
+		);
+
 		$thumbnail_post_ids = array();
 		$last_id            = 0;
 		do {
 			$rows        = (array) self::query( 'get_results', $sql, array_merge( array( $last_id ), $protected, $params, array( self::META_BATCH ) ) );
 			$previous_id = $last_id;
 			foreach ( $rows as $row ) {
-				$last_id   = (int) $row->meta_id;
-				$is_id_key = in_array( $row->meta_key, $id_keys, true );
-				$value     = is_serialized( $row->meta_value ) ? Utils::unserialize_data( $row->meta_value ) : $row->meta_value;
+				$last_id     = (int) $row->meta_id;
+				$is_id_key   = in_array( $row->meta_key, $id_keys, true );
+				$replacement = self::start_replacement( $from_id, $to_id, $url_pairs, $copies );
+				$value       = is_serialized( $row->meta_value ) ? Utils::unserialize_data( $row->meta_value ) : $row->meta_value;
 				// Null: broken data or an object, which can't be saved back safely.
-				if ( null === $value || ! self::replace_in_value( $value, $from_id, $to_id, $url_pairs, $is_id_key ) ) {
+				if ( null === $value || ! self::replace_in_value( $value, $replacement, $is_id_key ) ) {
 					continue;
 				}
 
 				if ( '_thumbnail_id' === $row->meta_key ) {
-					self::record_post_backup( (int) $row->post_id, $from_id, 'thumbnail' );
+					self::record_post_backup( (int) $row->post_id, $from_id, 'thumbnail', true );
 					$thumbnail_post_ids[] = (int) $row->post_id;
 				}
 				// By meta ID, so other rows with the same key keep their own value.
@@ -1198,20 +1350,18 @@ class Dedupler {
 	/**
 	 * Replace an attachment's URLs anywhere in a value, and its ID under keys known to hold attachment IDs.
 	 *
-	 * @param mixed                 $value     Value, changed in place.
-	 * @param int                   $from_id   Attachment ID to replace.
-	 * @param int                   $to_id     Attachment ID to use.
-	 * @param array<string, string> $url_pairs Old URL => new URL.
-	 * @param bool                  $is_id     Whether the value's own key holds attachment IDs.
+	 * @param mixed $value       Value, changed in place.
+	 * @param array $replacement State from start_replacement().
+	 * @param bool  $is_id       Whether the value's own key holds attachment IDs.
 	 * @return bool Whether anything changed.
 	 */
-	private static function replace_in_value( &$value, int $from_id, int $to_id, array $url_pairs, bool $is_id ): bool {
+	private static function replace_in_value( &$value, array &$replacement, bool $is_id ): bool {
 		if ( is_array( $value ) ) {
 			$id_keys = self::get_media_id_keys( 'attribute' );
 			$changed = false;
 			foreach ( $value as $key => &$item ) {
 				// Items of a plain list belong to the list's own key.
-				if ( self::replace_in_value( $item, $from_id, $to_id, $url_pairs, is_int( $key ) ? $is_id : in_array( $key, $id_keys, true ) ) ) {
+				if ( self::replace_in_value( $item, $replacement, is_int( $key ) ? $is_id : in_array( $key, $id_keys, true ) ) ) {
 					$changed = true;
 				}
 			}
@@ -1221,12 +1371,14 @@ class Dedupler {
 		if ( ! is_int( $value ) && ! is_string( $value ) ) {
 			return false;
 		}
-		if ( $is_id && (string) $from_id === (string) $value ) {
-			$value = is_int( $value ) ? $to_id : (string) $to_id;
-			return true;
-		}
 
-		$new     = is_string( $value ) ? self::replace_urls( $value, $url_pairs ) : $value;
+		$new = $value;
+		if ( $is_id && isset( $replacement['ids'][ $value ] ) ) {
+			$new = self::replace_reference( (string) $value, $replacement );
+			$new = is_int( $value ) ? (int) $new : $new;
+		} elseif ( is_string( $value ) ) {
+			$new = self::replace_urls( $value, $replacement );
+		}
 		$changed = $new !== $value;
 		$value   = $new;
 
@@ -1303,6 +1455,16 @@ class Dedupler {
 				$last_id = (int) $row->meta_id;
 				$updated = self::replace_in_id_list( $row->meta_value, $attachment_id, $canonical_id );
 				if ( $updated !== $row->meta_value ) {
+					$list = array_map( 'trim', explode( ',', $row->meta_value ) );
+					self::record_post_backup(
+						(int) $row->post_id,
+						$attachment_id,
+						'gallery',
+						array(
+							'position' => (int) array_search( (string) $attachment_id, $list, true ),
+							'merged'   => in_array( (string) $canonical_id, $list, true ),
+						)
+					);
 					update_metadata_by_mid( 'post', $last_id, $updated );
 					$affected_post_ids[] = (int) $row->post_id;
 				}
@@ -1321,13 +1483,25 @@ class Dedupler {
 	 * @return void
 	 */
 	public static function restore_product_galleries( int $canonical_id, int $attachment_id, array $affected_post_ids ): void {
+		$copies = array_map( 'strval', self::get_same_file_ids( $attachment_id ) );
 		foreach ( $affected_post_ids as $post_id ) {
-			if ( 'product' !== get_post_type( $post_id ) ) {
+			$backup = self::get_post_backups( $post_id )[ $attachment_id ]['gallery'] ?? null;
+			if ( ! is_array( $backup ) ) {
 				continue;
 			}
 
 			$current  = (string) get_post_meta( $post_id, self::GALLERY_META_KEY, true );
-			$restored = self::replace_in_id_list( $current, $canonical_id, $attachment_id );
+			$restored = $current;
+			if ( empty( $backup['merged'] ) ) {
+				$restored = self::replace_in_id_list( $current, $canonical_id, $attachment_id );
+			} else {
+				// The gallery already held the kept file, so put the copy back beside it.
+				$list = array_map( 'trim', explode( ',', $current ) );
+				if ( array_intersect( $list, $copies ) && ! in_array( (string) $attachment_id, $list, true ) ) {
+					array_splice( $list, (int) $backup['position'], 0, array( (string) $attachment_id ) );
+					$restored = implode( ',', $list );
+				}
+			}
 			if ( $restored !== $current ) {
 				update_post_meta( $post_id, self::GALLERY_META_KEY, $restored );
 			}
@@ -1473,6 +1647,10 @@ class Dedupler {
 			 * @param int[] $affected_post_ids Posts changed when it was removed.
 			 */
 			do_action( 'bilimd_restore_media_references', $info['canonical_id'], $attachment_id, $info['affected_post_ids'] );
+
+			foreach ( $info['affected_post_ids'] as $post_id ) {
+				self::forget_post_backup( $post_id, $attachment_id );
+			}
 		}
 
 		$restored = delete_post_meta( $attachment_id, self::TRASH_META_KEY );
@@ -1484,6 +1662,8 @@ class Dedupler {
 	/**
 	 * Put an attachment back in the content and featured image of the posts it was replaced in.
 	 *
+	 * Only the references that used it change back; a post that gained or lost copies of the file since keeps its content.
+	 *
 	 * @param int   $attachment_id Attachment being restored.
 	 * @param int   $canonical_id  Attachment that replaced it.
 	 * @param int[] $post_ids      Posts changed when it was removed.
@@ -1491,23 +1671,25 @@ class Dedupler {
 	 */
 	private static function restore_posts( int $attachment_id, int $canonical_id, array $post_ids ): void {
 		$url_pairs = self::get_variant_url_pairs( $canonical_id, $attachment_id );
+		$copies    = self::get_copies( $attachment_id, $canonical_id );
 		foreach ( $post_ids as $post_id ) {
 			$backup = self::get_post_backups( $post_id )[ $attachment_id ] ?? null;
 			if ( null === $backup ) {
 				continue;
 			}
 
-			if ( ! empty( $backup['content'] ) ) {
-				$content = (string) get_post_field( 'post_content', $post_id, 'raw' );
-				$updated = self::replace_in_content( $content, $canonical_id, $attachment_id, $url_pairs );
-				if ( $updated !== $content ) {
+			if ( isset( $backup['content']['total'], $backup['content']['changed'] ) ) {
+				$content     = (string) get_post_field( 'post_content', $post_id, 'raw' );
+				$replacement = self::start_replacement( $canonical_id, $attachment_id, $url_pairs, $copies, $backup['content']['changed'] );
+				$updated     = self::replace_in_content( $content, $replacement );
+				// Another number of references means the recorded numbers no longer fit.
+				if ( $updated !== $content && $replacement['total'] === $backup['content']['total'] ) {
 					self::save_post_content( $post_id, $updated );
 				}
 			}
 			if ( ! empty( $backup['thumbnail'] ) && (int) get_post_meta( $post_id, '_thumbnail_id', true ) === $canonical_id ) {
 				update_post_meta( $post_id, '_thumbnail_id', $attachment_id );
 			}
-			self::forget_post_backup( $post_id, $attachment_id );
 		}
 	}
 
@@ -1515,7 +1697,7 @@ class Dedupler {
 	 * The changes recorded on a post, by trashed attachment.
 	 *
 	 * @param int $post_id Post ID.
-	 * @return array<int, array{content?: bool, thumbnail?: bool}>
+	 * @return array<int, array{content?: array, thumbnail?: bool, gallery?: array}>
 	 */
 	private static function get_post_backups( int $post_id ): array {
 		$backups = get_post_meta( $post_id, self::BACKUP_META_KEY, true );
@@ -1528,12 +1710,13 @@ class Dedupler {
 	 *
 	 * @param int    $post_id       Post ID.
 	 * @param int    $attachment_id Attachment being removed.
-	 * @param string $field         `content` or `thumbnail`.
+	 * @param string $field         `content`, `thumbnail` or `gallery`.
+	 * @param mixed  $value         What restoring needs to change it back.
 	 * @return void
 	 */
-	private static function record_post_backup( int $post_id, int $attachment_id, string $field ): void {
+	private static function record_post_backup( int $post_id, int $attachment_id, string $field, $value ): void {
 		$backups                             = self::get_post_backups( $post_id );
-		$backups[ $attachment_id ][ $field ] = true;
+		$backups[ $attachment_id ][ $field ] = $value;
 		update_post_meta( $post_id, self::BACKUP_META_KEY, $backups );
 	}
 
