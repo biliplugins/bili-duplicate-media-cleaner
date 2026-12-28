@@ -48,7 +48,10 @@ const Dashboard = () => {
 				<div className="relative rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-4">
 					<div className="flex justify-between items-center">
 						<h3 className="text-base font-medium text-slate-900">
-							{ __( 'Scan Status', 'bili-media-dedupler' ) }
+							{ __(
+								'Scan Status',
+								'bili-duplicate-media-cleaner'
+							) }
 						</h3>
 						<button
 							type="button"
@@ -57,7 +60,7 @@ const Dashboard = () => {
 							className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-wp-blue transition hover:text-wp-blue-hover focus:outline-none focus:ring-2 focus:ring-wp-blue disabled:opacity-50 border-none cursor-pointer"
 							aria-label={ __(
 								'Refresh',
-								'bili-media-dedupler'
+								'bili-duplicate-media-cleaner'
 							) }
 						>
 							<TbReload
@@ -78,7 +81,10 @@ const Dashboard = () => {
 								{ data?.total?.toLocaleString() || 0 }
 							</span>
 							<span className="text-sm text-slate-500">
-								{ __( 'scanned', 'bili-media-dedupler' ) }
+								{ __(
+									'scanned',
+									'bili-duplicate-media-cleaner'
+								) }
 							</span>
 						</div>
 					</div>
@@ -90,10 +96,13 @@ const Dashboard = () => {
 							className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-wp-blue ring-1 ring-inset ring-wp-blue shadow-sm transition hover:bg-wp-blue/5 focus:outline-none focus:ring-2 focus:ring-wp-blue focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 bg-transparent border-none cursor-pointer"
 						>
 							{ isIndexing || isStarting
-								? __( 'Scanning…', 'bili-media-dedupler' )
+								? __(
+										'Scanning…',
+										'bili-duplicate-media-cleaner'
+								  )
 								: __(
 										'Start Scanning',
-										'bili-media-dedupler'
+										'bili-duplicate-media-cleaner'
 								  ) }
 							{ ( isIndexing || isStarting ) && (
 								<TbLoader2
@@ -108,12 +117,18 @@ const Dashboard = () => {
 				{ /* Duplicate Size block */ }
 				<div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-4">
 					<h3 className="text-base font-medium text-slate-900">
-						{ __( 'Duplicate Status', 'bili-media-dedupler' ) }
+						{ __(
+							'Duplicate Status',
+							'bili-duplicate-media-cleaner'
+						) }
 					</h3>
 					<div className="flex justify-between items-center">
 						<p className="flex items-center gap-2 text-base text-slate-500">
 							<TbCopy size={ 24 } className="text-wp-blue" />{ ' ' }
-							{ __( 'Total Duplicates', 'bili-media-dedupler' ) }
+							{ __(
+								'Total Duplicates',
+								'bili-duplicate-media-cleaner'
+							) }
 						</p>
 						<p className="font-mono text-base text-gray-900">
 							{ data?.total_duplicates?.toLocaleString() || 0 }
@@ -124,7 +139,7 @@ const Dashboard = () => {
 							<TbDatabase size={ 24 } className="text-wp-blue" />{ ' ' }
 							{ __(
 								'Size of Duplicates',
-								'bili-media-dedupler'
+								'bili-duplicate-media-cleaner'
 							) }
 						</p>
 						<p className="font-mono text-base text-gray-900">
@@ -146,7 +161,7 @@ const Dashboard = () => {
 									'In trash: %s file',
 									'In trash: %s files',
 									data?.total_trashed || 0,
-									'bili-media-dedupler'
+									'bili-duplicate-media-cleaner'
 								),
 								( data?.total_trashed || 0 ).toLocaleString()
 							) }
@@ -155,7 +170,10 @@ const Dashboard = () => {
 							href={ window.bilimd.trashUrl }
 							className="inline-flex items-center gap-1 text-sm font-medium text-wp-blue no-underline hover:text-wp-blue-hover focus:outline-none focus:ring-2 focus:ring-wp-blue"
 						>
-							{ __( 'View trash', 'bili-media-dedupler' ) }
+							{ __(
+								'View trash',
+								'bili-duplicate-media-cleaner'
+							) }
 							<TbArrowRight className="h-4 w-4" aria-hidden />
 						</a>
 					</div>
@@ -168,7 +186,10 @@ const Dashboard = () => {
 							} }
 							className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-wp-blue ring-1 ring-inset ring-wp-blue shadow-sm transition hover:bg-wp-blue/5 focus:outline-none focus:ring-2 focus:ring-wp-blue focus:ring-offset-2 bg-transparent border-none cursor-pointer"
 						>
-							{ __( 'Check Duplicates', 'bili-media-dedupler' ) }
+							{ __(
+								'Check Duplicates',
+								'bili-duplicate-media-cleaner'
+							) }
 						</button>
 						<RemoveDuplicates className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 border-none cursor-pointer" />
 					</div>

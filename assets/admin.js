@@ -21,9 +21,12 @@
 		document.head.appendChild( style );
 
 		const button = Object.assign( document.createElement( 'a' ), {
-			href: 'upload.php?page=bili-media-dedupler',
+			href: 'upload.php?page=bili-duplicate-media-cleaner',
 			className: 'bilimd-btn',
-			textContent: __( 'Media Dedupler', 'bili-media-dedupler' ),
+			textContent: __(
+				'Duplicate Media Cleaner',
+				'bili-duplicate-media-cleaner'
+			),
 		} );
 
 		button.style.cssText = `display: inline-flex; align-items: center; padding: 0 10px 0 40px; text-decoration: none; background: url(${ icon }) no-repeat 10px center / 16px auto, #3858E9; color: #fff; border-radius: 3px; line-height: 2.1; box-sizing: border-box; margin-left: 8px; min-height: 30px; position: relative;top: -3px; transition: background-color 0.15s ease;`;

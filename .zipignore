@@ -1,8 +1,8 @@
-bili-media-dedupler/.*
+bili-duplicate-media-cleaner/.*
 */CLAUDE.md
 */AGENTS.md
-bili-media-dedupler/phpcs.xml.dist
-bili-media-dedupler/node_modules/*
-bili-media-dedupler/build/*
+bili-duplicate-media-cleaner/phpcs.xml.dist
+bili-duplicate-media-cleaner/node_modules/*
+bili-duplicate-media-cleaner/build/*
 *.DS_Store
 *.map

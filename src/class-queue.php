@@ -2,7 +2,7 @@
 /**
  * Background queues, run by Action Scheduler.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;

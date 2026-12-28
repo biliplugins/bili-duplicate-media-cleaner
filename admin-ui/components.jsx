@@ -26,7 +26,10 @@ export function Header() {
 			</svg>
 			<div className="flex flex-col">
 				<h1 className="font-semibold">
-					{ __( 'Bili Media Dedupler', 'bili-media-dedupler' ) }
+					{ __(
+						'Bili Duplicate Media Cleaner',
+						'bili-duplicate-media-cleaner'
+					) }
 				</h1>
 				<a
 					href="https://biliplugins.com"
@@ -34,7 +37,7 @@ export function Header() {
 					rel="noopener noreferrer"
 					className="text-sm text-slate-500 hover:text-wp-blue transition no-underline !shadow-none"
 				>
-					{ __( 'By Bili Plugins', 'bili-media-dedupler' ) }
+					{ __( 'By Bili Plugins', 'bili-duplicate-media-cleaner' ) }
 				</a>
 			</div>
 			<div className="pb-5"></div>
@@ -44,12 +47,12 @@ export function Header() {
 
 const tabs = [
 	{
-		name: __( 'Dashboard', 'bili-media-dedupler' ),
+		name: __( 'Dashboard', 'bili-duplicate-media-cleaner' ),
 		path: '/',
 		icon: RiDashboardLine,
 	},
 	{
-		name: __( 'Duplicates', 'bili-media-dedupler' ),
+		name: __( 'Duplicates', 'bili-duplicate-media-cleaner' ),
 		path: '/duplicates',
 		icon: RiFileCopyLine,
 	},
@@ -109,8 +112,8 @@ export const Modal = ( {
 	title,
 	message,
 	children,
-	confirmLabel = __( 'Proceed', 'bili-media-dedupler' ),
-	cancelLabel = __( 'Cancel', 'bili-media-dedupler' ),
+	confirmLabel = __( 'Proceed', 'bili-duplicate-media-cleaner' ),
+	cancelLabel = __( 'Cancel', 'bili-duplicate-media-cleaner' ),
 	isLoading = false,
 	showCancel = true,
 	showIcon = true,
@@ -259,7 +262,10 @@ export const Modal = ( {
 								}` }
 							>
 								{ isLoading
-									? __( 'Processing…', 'bili-media-dedupler' )
+									? __(
+											'Processing…',
+											'bili-duplicate-media-cleaner'
+									  )
 									: confirmLabel }
 							</button>
 							{ showCancel && (
@@ -323,8 +329,11 @@ export const RemoveDuplicates = ( { className } ) => {
 				className={ className }
 			>
 				{ isRemovingDuplicates
-					? __( 'Removing…', 'bili-media-dedupler' )
-					: __( 'Remove Duplicates', 'bili-media-dedupler' ) }
+					? __( 'Removing…', 'bili-duplicate-media-cleaner' )
+					: __(
+							'Remove Duplicates',
+							'bili-duplicate-media-cleaner'
+					  ) }
 				{ isRemovingDuplicates && (
 					<TbLoader2 className="h-4 w-4 animate-spin" aria-hidden />
 				) }
@@ -337,16 +346,19 @@ export const RemoveDuplicates = ( { className } ) => {
 						onSuccess: () => setIsModalOpen( false ),
 					} );
 				} }
-				title={ __( 'Remove Duplicates', 'bili-media-dedupler' ) }
+				title={ __(
+					'Remove Duplicates',
+					'bili-duplicate-media-cleaner'
+				) }
 				message={ __(
 					'Move all duplicate files to the plugin’s trash and point your posts to the original files? You can restore them from Trash later. We recommend taking a backup first.',
-					'bili-media-dedupler'
+					'bili-duplicate-media-cleaner'
 				) }
 				confirmLabel={ __(
 					'Remove duplicates',
-					'bili-media-dedupler'
+					'bili-duplicate-media-cleaner'
 				) }
-				cancelLabel={ __( 'Cancel', 'bili-media-dedupler' ) }
+				cancelLabel={ __( 'Cancel', 'bili-duplicate-media-cleaner' ) }
 				isLoading={ isRemovingDuplicates }
 			/>
 		</>

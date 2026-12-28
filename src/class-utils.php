@@ -2,7 +2,7 @@
 /**
  * Shared helpers: settings, permission checks and stored data.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;
@@ -77,7 +77,7 @@ class Utils {
 
 		return new \WP_Error(
 			'rest_forbidden',
-			__( 'You do not have permission to perform this action.', 'bili-media-dedupler' ),
+			__( 'You do not have permission to perform this action.', 'bili-duplicate-media-cleaner' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}

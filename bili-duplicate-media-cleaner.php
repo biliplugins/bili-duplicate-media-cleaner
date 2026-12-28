@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Bili Media Dedupler
+ * Plugin Name:       Bili Duplicate Media Cleaner
  * Plugin URI:        https://www.medialibrarymanager.com/
  * Description:       Find and remove duplicate media files. Posts, blocks, featured images and product galleries switch to the file you keep.
  * Version:           1.0.0
@@ -10,9 +10,9 @@
  * Author URI:        https://biliplugins.com/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       bili-media-dedupler
+ * Text Domain:       bili-duplicate-media-cleaner
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;

@@ -2,7 +2,7 @@
 /**
  * Remove the plugin's settings and database index. Post meta, task history and media files are kept.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

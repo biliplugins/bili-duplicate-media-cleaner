@@ -2,7 +2,7 @@
 /**
  * The Media → Duplicates list.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;
@@ -103,10 +103,10 @@ class Duplicates_Table extends \WP_List_Table {
 	public function get_columns() {
 		$columns = array(
 			'cb'          => '<input type="checkbox" />',
-			'title'       => esc_html__( 'File', 'bili-media-dedupler' ),
-			'author'      => esc_html__( 'Author', 'bili-media-dedupler' ),
-			'uploaded_to' => esc_html__( 'Uploaded to', 'bili-media-dedupler' ),
-			'date'        => esc_html__( 'Date', 'bili-media-dedupler' ),
+			'title'       => esc_html__( 'File', 'bili-duplicate-media-cleaner' ),
+			'author'      => esc_html__( 'Author', 'bili-duplicate-media-cleaner' ),
+			'uploaded_to' => esc_html__( 'Uploaded to', 'bili-duplicate-media-cleaner' ),
+			'date'        => esc_html__( 'Date', 'bili-duplicate-media-cleaner' ),
 		);
 		if ( ! $this->is_trash_view() ) {
 			unset( $columns['cb'] );
@@ -128,14 +128,14 @@ class Duplicates_Table extends \WP_List_Table {
 				'<a href="%1$s" class="%2$s">%3$s<span>%4$s</span></a>',
 				esc_url( remove_query_arg( self::STATUS_ARG, $base ) ),
 				$trash ? '' : 'current',
-				esc_html__( 'All', 'bili-media-dedupler' ),
+				esc_html__( 'All', 'bili-duplicate-media-cleaner' ),
 				$this->duplicates_count > 0 ? sprintf( ' (%d)', $this->duplicates_count ) : ''
 			),
 			'trash' => sprintf(
 				'<a href="%1$s" class="%2$s">%3$s<span>%4$s</span></a>',
 				esc_url( add_query_arg( self::STATUS_ARG, 'trash', $base ) ),
 				$trash ? 'current' : '',
-				esc_html__( 'Trash', 'bili-media-dedupler' ),
+				esc_html__( 'Trash', 'bili-duplicate-media-cleaner' ),
 				$this->trashed_count > 0 ? sprintf( ' (%d)', $this->trashed_count ) : ''
 			),
 		);
@@ -143,7 +143,7 @@ class Duplicates_Table extends \WP_List_Table {
 			$views['settings'] = sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( Admin::get_page_url( Admin::PAGE ) ),
-				esc_html__( 'Media Dedupler', 'bili-media-dedupler' )
+				esc_html__( 'Duplicate Media Cleaner', 'bili-duplicate-media-cleaner' )
 			);
 		}
 
@@ -171,9 +171,9 @@ class Duplicates_Table extends \WP_List_Table {
 		$actions = array();
 		if ( $this->is_trash_view() ) {
 			if ( current_user_can( Utils::CAPABILITY ) ) {
-				$actions['restore'] = esc_html__( 'Restore', 'bili-media-dedupler' );
+				$actions['restore'] = esc_html__( 'Restore', 'bili-duplicate-media-cleaner' );
 			}
-			$actions['delete'] = esc_html__( 'Delete Permanently', 'bili-media-dedupler' );
+			$actions['delete'] = esc_html__( 'Delete Permanently', 'bili-duplicate-media-cleaner' );
 		}
 
 		return $actions;
@@ -190,7 +190,7 @@ class Duplicates_Table extends \WP_List_Table {
 			$id = isset( $_GET[ self::ITEM_ARG ] ) ? absint( $_GET[ self::ITEM_ARG ] ) : 0;
 			check_admin_referer( 'bilimd_' . $action . '_' . $id );
 			if ( ! $this->can_move( $id ) ) {
-				wp_die( esc_html__( 'You do not have permission to change this media item.', 'bili-media-dedupler' ), '', array( 'response' => 403 ) );
+				wp_die( esc_html__( 'You do not have permission to change this media item.', 'bili-duplicate-media-cleaner' ), '', array( 'response' => 403 ) );
 			}
 
 			if ( 'single_trash' === $action ) {
@@ -285,15 +285,15 @@ class Duplicates_Table extends \WP_List_Table {
 		$actions = array();
 		if ( $this->is_trash_view() ) {
 			if ( $this->can_move( $id ) ) {
-				$actions['restore'] = sprintf( '<a href="%s">%s</a>', esc_url( $this->get_action_url( 'single_restore', $id ) ), esc_html__( 'Restore', 'bili-media-dedupler' ) );
+				$actions['restore'] = sprintf( '<a href="%s">%s</a>', esc_url( $this->get_action_url( 'single_restore', $id ) ), esc_html__( 'Restore', 'bili-duplicate-media-cleaner' ) );
 			}
 			if ( current_user_can( 'delete_post', $id ) ) {
-				$actions['delete'] = sprintf( '<a href="%s" class="submitdelete">%s</a>', esc_url( get_delete_post_link( $id, '', true ) ), esc_html__( 'Delete Permanently', 'bili-media-dedupler' ) );
+				$actions['delete'] = sprintf( '<a href="%s" class="submitdelete">%s</a>', esc_url( get_delete_post_link( $id, '', true ) ), esc_html__( 'Delete Permanently', 'bili-duplicate-media-cleaner' ) );
 			}
 		} else {
-			$actions['view'] = sprintf( '<a href="%s" target="_blank">%s</a>', esc_url( wp_get_attachment_url( $id ) ), esc_html__( 'View', 'bili-media-dedupler' ) );
+			$actions['view'] = sprintf( '<a href="%s" target="_blank">%s</a>', esc_url( wp_get_attachment_url( $id ) ), esc_html__( 'View', 'bili-duplicate-media-cleaner' ) );
 			if ( $this->can_move( $id ) ) {
-				$actions['trash'] = sprintf( '<a href="%s">%s</a>', esc_url( $this->get_action_url( 'single_trash', $id ) ), esc_html__( 'Trash', 'bili-media-dedupler' ) );
+				$actions['trash'] = sprintf( '<a href="%s">%s</a>', esc_url( $this->get_action_url( 'single_trash', $id ) ), esc_html__( 'Trash', 'bili-duplicate-media-cleaner' ) );
 			}
 		}
 
@@ -332,13 +332,13 @@ class Duplicates_Table extends \WP_List_Table {
 	public function column_uploaded_to( $item ) {
 		$post = get_post_parent( $item->ID );
 		if ( ! $post ) {
-			return esc_html__( '(Unattached)', 'bili-media-dedupler' );
+			return esc_html__( '(Unattached)', 'bili-duplicate-media-cleaner' );
 		}
 
 		return sprintf(
 			'<strong><a href="%s">%s</a></strong>',
 			esc_url( (string) get_edit_post_link( $post->ID ) ),
-			esc_html( '' !== $post->post_title ? $post->post_title : __( '(no title)', 'bili-media-dedupler' ) )
+			esc_html( '' !== $post->post_title ? $post->post_title : __( '(no title)', 'bili-duplicate-media-cleaner' ) )
 		);
 	}
 
@@ -363,7 +363,7 @@ class Duplicates_Table extends \WP_List_Table {
 			'<label class="screen-reader-text" for="cb-select-%1$d">%2$s</label><input type="checkbox" id="cb-select-%1$d" name="bilimd_media[]" value="%1$d" />',
 			(int) $item->ID,
 			/* translators: %s: media title. */
-			esc_html( sprintf( __( 'Select %s', 'bili-media-dedupler' ), '' !== $item->post_title ? $item->post_title : __( '(no title)', 'bili-media-dedupler' ) ) )
+			esc_html( sprintf( __( 'Select %s', 'bili-duplicate-media-cleaner' ), '' !== $item->post_title ? $item->post_title : __( '(no title)', 'bili-duplicate-media-cleaner' ) ) )
 		);
 	}
 }
