@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Bili Media Dedupler">
+<ruleset name="Bili Duplicate Media Cleaner">
 	<description>WordPress coding standards and PHP 7.4+ compatibility.</description>
 
 	<file>.</file>
@@ -23,7 +23,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="bili-media-dedupler"/>
+				<element value="bili-duplicate-media-cleaner"/>
 			</property>
 		</properties>
 	</rule>

@@ -1,5 +1,5 @@
 {
-	"name": "biliplugins/bili-media-dedupler",
+	"name": "biliplugins/bili-duplicate-media-cleaner",
 	"description": "Find and remove duplicate media files.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

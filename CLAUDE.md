@@ -1,6 +1,6 @@
-# Bili Media Dedupler
+# Bili Duplicate Media Cleaner
 
-Free WordPress plugin for wordpress.org. Requires WordPress 6.9 and PHP 7.4. Text domain and slug: `bili-media-dedupler`.
+Free WordPress plugin for wordpress.org. Requires WordPress 6.9 and PHP 7.4. Text domain and slug: `bili-duplicate-media-cleaner`.
 
 ## Commands
 
@@ -11,7 +11,7 @@ pnpm run build        # build, then copy to assets/ and minify the CSS
 pnpm run lint:js
 pnpm run lint:css
 phpcs                 # needs WPCS 3 and PHPCompatibilityWP installed globally
-pnpm run plugin-zip   # ../bili-media-dedupler.zip, without the paths in .zipignore
+pnpm run plugin-zip   # ../bili-duplicate-media-cleaner.zip, without the paths in .zipignore
 ```
 
 There are no automated tests. PHP loads `assets/`, not `build/`: run `pnpm run build` before committing JS or CSS changes. `assets/admin.js` is written by hand.
@@ -24,7 +24,7 @@ One flat file per feature, no subfolders. Classes load through a Composer classm
 |---|---|
 | `src/class-dedupler.php` | Scan, find, remove, trash, restore, delete, exclusion, WooCommerce, jobs |
 | `src/class-rest.php` | The REST routes |
-| `src/class-cli.php` | The `wp bili-dedupler` commands |
+| `src/class-cli.php` | The `wp bili-duplicate-media` commands |
 | `src/class-duplicates-table.php` | The Media → Duplicates list |
 | `src/class-admin.php` | Admin pages, scripts, media library button |
 | `src/class-queue.php` | Background queues: `register()`, `add()`, `start()`, `clear()` |

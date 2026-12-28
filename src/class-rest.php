@@ -1,8 +1,8 @@
 <?php
 /**
- * REST API: every `bili-media-dedupler/v1` route.
+ * REST API: every `bili-duplicate-media-cleaner/v1` route.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;
@@ -19,7 +19,7 @@ class REST {
 	/**
 	 * REST namespace.
 	 */
-	const ROUTE_NAMESPACE = 'bili-media-dedupler/v1';
+	const ROUTE_NAMESPACE = 'bili-duplicate-media-cleaner/v1';
 
 	/**
 	 * Add the hook that registers the routes.
@@ -97,7 +97,7 @@ class REST {
 			return $allowed;
 		}
 
-		return new \WP_Error( 'rest_forbidden', __( 'You do not have permission to delete this media item.', 'bili-media-dedupler' ), array( 'status' => 403 ) );
+		return new \WP_Error( 'rest_forbidden', __( 'You do not have permission to delete this media item.', 'bili-duplicate-media-cleaner' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -156,7 +156,7 @@ class REST {
 	public static function delete_trashed( \WP_REST_Request $request ) {
 		$media_id = (int) $request['media_id'];
 		if ( 'attachment' !== get_post_type( $media_id ) || ! Dedupler::is_trashed( $media_id ) ) {
-			return new \WP_Error( 'rest_invalid_param', __( 'This item is not in the plugin trash.', 'bili-media-dedupler' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'rest_invalid_param', __( 'This item is not in the plugin trash.', 'bili-duplicate-media-cleaner' ), array( 'status' => 400 ) );
 		}
 
 		Queue::add( Dedupler::DELETE_GROUP, Dedupler::DELETE_HOOK, array( 'media_id' => $media_id ) );

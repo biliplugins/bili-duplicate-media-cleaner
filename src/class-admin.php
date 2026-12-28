@@ -2,7 +2,7 @@
 /**
  * Admin pages, scripts and the media library button.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;
@@ -19,12 +19,12 @@ class Admin {
 	/**
 	 * Slug of the main page.
 	 */
-	const PAGE = 'bili-media-dedupler';
+	const PAGE = 'bili-duplicate-media-cleaner';
 
 	/**
 	 * Slug of the Duplicates page.
 	 */
-	const DUPLICATES_PAGE = 'bili-media-dedupler-duplicates';
+	const DUPLICATES_PAGE = 'bili-duplicate-media-cleaner-duplicates';
 
 	/**
 	 * User option holding the Duplicates page's items per page.
@@ -47,7 +47,7 @@ class Admin {
 		add_action( 'admin_menu', array( self::class, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_scripts' ) );
 		add_filter( 'set_screen_option_' . self::PER_PAGE_OPTION, array( self::class, 'sanitize_per_page' ), 10, 3 );
-		add_filter( 'plugin_action_links_' . plugin_basename( BILIMD_PATH . 'bili-media-dedupler.php' ), array( self::class, 'add_settings_link' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( BILIMD_PATH . 'bili-duplicate-media-cleaner.php' ), array( self::class, 'add_settings_link' ) );
 	}
 
 	/**
@@ -68,8 +68,8 @@ class Admin {
 	 */
 	public static function register_menu(): void {
 		add_media_page(
-			__( 'Bili Media Dedupler', 'bili-media-dedupler' ),
-			__( 'Media Dedupler', 'bili-media-dedupler' ),
+			__( 'Bili Duplicate Media Cleaner', 'bili-duplicate-media-cleaner' ),
+			__( 'Duplicate Media Cleaner', 'bili-duplicate-media-cleaner' ),
 			Utils::CAPABILITY,
 			self::PAGE,
 			array( self::class, 'render_page' ),
@@ -77,8 +77,8 @@ class Admin {
 		);
 
 		$hook = add_media_page(
-			__( 'Duplicates', 'bili-media-dedupler' ),
-			__( 'Duplicates', 'bili-media-dedupler' ),
+			__( 'Duplicates', 'bili-duplicate-media-cleaner' ),
+			__( 'Duplicates', 'bili-duplicate-media-cleaner' ),
 			'upload_files',
 			self::DUPLICATES_PAGE,
 			array( self::class, 'render_duplicates_page' ),
@@ -108,7 +108,7 @@ class Admin {
 		add_screen_option(
 			'per_page',
 			array(
-				'label'   => __( 'Items per page', 'bili-media-dedupler' ),
+				'label'   => __( 'Items per page', 'bili-duplicate-media-cleaner' ),
 				'default' => 20,
 				'option'  => self::PER_PAGE_OPTION,
 			)
@@ -124,7 +124,7 @@ class Admin {
 		self::$table->prepare_items();
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Duplicates', 'bili-media-dedupler' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Duplicates', 'bili-duplicate-media-cleaner' ); ?></h1>
 			<hr class="wp-header-end">
 			<?php self::$table->views(); ?>
 			<form method="get">
@@ -132,7 +132,7 @@ class Admin {
 				<?php if ( self::$table->is_trash_view() ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( Duplicates_Table::STATUS_ARG ); ?>" value="trash">
 				<?php endif; ?>
-				<?php self::$table->search_box( __( 'Search', 'bili-media-dedupler' ), 'bilimd-search' ); ?>
+				<?php self::$table->search_box( __( 'Search', 'bili-duplicate-media-cleaner' ), 'bilimd-search' ); ?>
 			</form>
 			<form class="bilimd-list-form" method="post">
 				<?php self::$table->display(); ?>
@@ -161,7 +161,7 @@ class Admin {
 	 */
 	public static function add_settings_link( array $links ): array {
 		if ( current_user_can( Utils::CAPABILITY ) ) {
-			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::get_page_url( self::PAGE ) ), esc_html__( 'Settings', 'bili-media-dedupler' ) ) );
+			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::get_page_url( self::PAGE ) ), esc_html__( 'Settings', 'bili-duplicate-media-cleaner' ) ) );
 		}
 
 		return $links;
@@ -177,7 +177,7 @@ class Admin {
 		$can_manage = current_user_can( Utils::CAPABILITY );
 		if ( 'upload.php' === $hook_suffix && $can_manage ) {
 			wp_enqueue_script( 'bilimd-admin', BILIMD_URL . 'assets/admin.js', array( 'wp-i18n' ), BILIMD_VERSION, true );
-			wp_set_script_translations( 'bilimd-admin', 'bili-media-dedupler' );
+			wp_set_script_translations( 'bilimd-admin', 'bili-duplicate-media-cleaner' );
 			return;
 		}
 		if ( ! in_array( $hook_suffix, array( 'media_page_' . self::PAGE, 'media_page_' . self::DUPLICATES_PAGE ), true ) ) {
@@ -191,7 +191,7 @@ class Admin {
 		}
 
 		wp_enqueue_script( 'bilimd-admin-ui', BILIMD_URL . 'assets/plugin-ui.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'bilimd-admin-ui', 'bili-media-dedupler' );
+		wp_set_script_translations( 'bilimd-admin-ui', 'bili-duplicate-media-cleaner' );
 		wp_localize_script(
 			'bilimd-admin-ui',
 			'bilimd',
@@ -215,7 +215,7 @@ class Admin {
 
 		printf(
 			'<div class="notice notice-warning is-dismissible"><p>%s</p></div>',
-			esc_html__( 'Bili Media Dedupler is not running because Media Library Manager is active. Deactivate Media Library Manager to use it.', 'bili-media-dedupler' )
+			esc_html__( 'Bili Duplicate Media Cleaner is not running because Media Library Manager is active. Deactivate Media Library Manager to use it.', 'bili-duplicate-media-cleaner' )
 		);
 	}
 }

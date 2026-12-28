@@ -1,5 +1,5 @@
 {
-	"name": "bili-media-dedupler",
+	"name": "bili-duplicate-media-cleaner",
 	"version": "1.0.0",
 	"private": true,
 	"license": "GPL-2.0-or-later",
@@ -13,7 +13,7 @@
 		"lint:css": "wp-scripts lint-style \"admin-ui/**/*.css\"",
 		"lint:js": "wp-scripts lint-js admin-ui assets/admin.js *.js",
 		"packages-update": "wp-scripts packages-update",
-		"plugin-zip": "cd .. && rm -f bili-media-dedupler.zip && zip -r bili-media-dedupler.zip bili-media-dedupler -x@bili-media-dedupler/.zipignore",
+		"plugin-zip": "SRC=$PWD && TMP=$(mktemp -d) && ln -s \"$SRC\" \"$TMP/bili-duplicate-media-cleaner\" && rm -f ../bili-duplicate-media-cleaner.zip && cd \"$TMP\" && zip -r \"$SRC/../bili-duplicate-media-cleaner.zip\" bili-duplicate-media-cleaner -x@\"$SRC/.zipignore\"",
 		"start": "concurrently \"wp-scripts start\" \"chokidar 'build/**/*' -c 'pnpm run sync:assets'\""
 	},
 	"dependencies": {

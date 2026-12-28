@@ -1,8 +1,8 @@
 <?php
 /**
- * WP-CLI commands: `wp bili-dedupler`.
+ * WP-CLI commands: `wp bili-duplicate-media`.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The `wp bili-dedupler` commands.
+ * The `wp bili-duplicate-media` commands.
  */
 class CLI {
 
@@ -26,7 +26,7 @@ class CLI {
 	}
 
 	/**
-	 * Register each `wp bili-dedupler` command.
+	 * Register each `wp bili-duplicate-media` command.
 	 *
 	 * @return void
 	 */
@@ -39,7 +39,7 @@ class CLI {
 			'config'            => 'config',
 		);
 		foreach ( $commands as $command => $method ) {
-			\WP_CLI::add_command( 'bili-dedupler ' . $command, array( self::class, $method ) );
+			\WP_CLI::add_command( 'bili-duplicate-media ' . $command, array( self::class, $method ) );
 		}
 	}
 
@@ -48,7 +48,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp bili-dedupler scan
+	 *     wp bili-duplicate-media scan
 	 *
 	 * @return void
 	 */
@@ -98,8 +98,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp bili-dedupler list-duplicates
-	 *     wp bili-dedupler list-duplicates --format=csv
+	 *     wp bili-duplicate-media list-duplicates
+	 *     wp bili-duplicate-media list-duplicates --format=csv
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -137,8 +137,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp bili-dedupler remove-duplicates
-	 *     wp bili-dedupler remove-duplicates --yes
+	 *     wp bili-duplicate-media remove-duplicates
+	 *     wp bili-duplicate-media remove-duplicates --yes
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -173,8 +173,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp bili-dedupler empty-trash
-	 *     wp bili-dedupler empty-trash --yes
+	 *     wp bili-duplicate-media empty-trash
+	 *     wp bili-duplicate-media empty-trash --yes
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -213,8 +213,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp bili-dedupler config
-	 *     wp bili-dedupler config --exclude_keywords=logo,banner
+	 *     wp bili-duplicate-media config
+	 *     wp bili-duplicate-media config --exclude_keywords=logo,banner
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.

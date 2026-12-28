@@ -2,7 +2,7 @@
 /**
  * Media deduplication: scan, find, remove, trash, restore and permanent delete.
  *
- * @package Bili_Media_Dedupler
+ * @package Bili_Duplicate_Media_Cleaner
  */
 
 namespace BiliPlugins\MediaDedupler;

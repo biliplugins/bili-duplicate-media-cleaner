@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
-        'name' => 'biliplugins/bili-media-dedupler',
+        'name' => 'biliplugins/bili-duplicate-media-cleaner',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'a07d5feaffbad88585ff3db44cb54c06e286de15',
+        'reference' => '959697e08ace5791f3d623776f92a93447352409',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => false,
     ),
     'versions' => array(
-        'biliplugins/bili-media-dedupler' => array(
+        'biliplugins/bili-duplicate-media-cleaner' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'a07d5feaffbad88585ff3db44cb54c06e286de15',
+            'reference' => '959697e08ace5791f3d623776f92a93447352409',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

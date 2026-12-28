@@ -31,18 +31,24 @@ const Duplicates = () => {
 			<div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-4">
 				<h2 className="flex items-center gap-2 text-base font-medium text-slate-900">
 					<TbCopy className="size-6 text-wp-blue" />
-					{ __( 'Duplicates Settings', 'bili-media-dedupler' ) }
+					{ __(
+						'Duplicates Settings',
+						'bili-duplicate-media-cleaner'
+					) }
 				</h2>
 
 				<div className="flex items-start justify-between gap-2">
 					<div className="flex-1">
 						<span className="text-base text-slate-900">
-							{ __( 'Exclude Media', 'bili-media-dedupler' ) }
+							{ __(
+								'Exclude Media',
+								'bili-duplicate-media-cleaner'
+							) }
 						</span>
 						<p className="mt-1 text-sm text-slate-500">
 							{ __(
 								'Exclude media matching these keywords from scanning, deduplication, restoration, and deletion.',
-								'bili-media-dedupler'
+								'bili-duplicate-media-cleaner'
 							) }
 						</p>
 					</div>
@@ -51,7 +57,10 @@ const Duplicates = () => {
 						className="flex items-center justify-center gap-2 rounded-lg font-medium shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-wp-blue focus-visible:ring-offset-2 hover:cursor-pointer whitespace-nowrap text-slate-600 ring-1 ring-inset ring-slate-300 bg-white px-4 py-2 text-sm border-none cursor-pointer shrink-0"
 						onClick={ openModal }
 					>
-						{ __( 'Edit Exclusions', 'bili-media-dedupler' ) }{ ' ' }
+						{ __(
+							'Edit Exclusions',
+							'bili-duplicate-media-cleaner'
+						) }{ ' ' }
 						{ !! excludeKeywords.length &&
 							`(${ excludeKeywords.length })` }
 					</button>
@@ -64,17 +73,17 @@ const Duplicates = () => {
 						className="size-6 text-red-600"
 						aria-hidden
 					/>
-					{ __( 'Danger Zone', 'bili-media-dedupler' ) }
+					{ __( 'Danger Zone', 'bili-duplicate-media-cleaner' ) }
 				</h3>
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 					<SettingHeading
 						title={ __(
 							'Remove Duplicates',
-							'bili-media-dedupler'
+							'bili-duplicate-media-cleaner'
 						) }
 						description={ __(
 							'Moves all duplicate files to trash and points post content to the original files.',
-							'bili-media-dedupler'
+							'bili-duplicate-media-cleaner'
 						) }
 					/>
 					<RemoveDuplicates className="flex shrink-0 self-start items-center justify-center gap-2 rounded-lg border-none bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-xs whitespace-nowrap transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto" />
@@ -85,20 +94,20 @@ const Duplicates = () => {
 				isOpen={ isOpen }
 				onClose={ () => setIsOpen( false ) }
 				onConfirm={ handleSave }
-				title={ __( 'Exclude Media', 'bili-media-dedupler' ) }
+				title={ __( 'Exclude Media', 'bili-duplicate-media-cleaner' ) }
 				message={ __(
 					'One keyword per line. Any media whose file URL contains a keyword (case-insensitive) will be excluded.',
-					'bili-media-dedupler'
+					'bili-duplicate-media-cleaner'
 				) }
-				confirmLabel={ __( 'Save', 'bili-media-dedupler' ) }
-				cancelLabel={ __( 'Cancel', 'bili-media-dedupler' ) }
+				confirmLabel={ __( 'Save', 'bili-duplicate-media-cleaner' ) }
+				cancelLabel={ __( 'Cancel', 'bili-duplicate-media-cleaner' ) }
 				showIcon={ false }
 				variant="primary"
 			>
 				<textarea
 					aria-label={ __(
 						'Keywords to exclude',
-						'bili-media-dedupler'
+						'bili-duplicate-media-cleaner'
 					) }
 					className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-wp-blue focus:outline-none"
 					rows={ 8 }
@@ -106,7 +115,7 @@ const Duplicates = () => {
 					onChange={ ( e ) => setKeywordsText( e.target.value ) }
 					placeholder={ `${ __(
 						'e.g.',
-						'bili-media-dedupler'
+						'bili-duplicate-media-cleaner'
 					) } stock-photo\n2024/01/\n.svg` }
 				/>
 			</Modal>
@@ -128,7 +137,7 @@ export const EmptyTrash = () => {
 		setConfirmOpen( false );
 		try {
 			await apiFetch( {
-				path: '/bili-media-dedupler/v1/trash/empty',
+				path: '/bili-duplicate-media-cleaner/v1/trash/empty',
 				method: 'POST',
 			} );
 			window.location.reload();
@@ -138,7 +147,7 @@ export const EmptyTrash = () => {
 				err?.message ||
 					__(
 						'Could not empty trash. Please try again.',
-						'bili-media-dedupler'
+						'bili-duplicate-media-cleaner'
 					)
 			);
 			setErrorOpen( true );
@@ -154,21 +163,24 @@ export const EmptyTrash = () => {
 				disabled={ isSubmitting }
 			>
 				{ isSubmitting
-					? __( 'Emptying…', 'bili-media-dedupler' )
-					: __( 'Empty Trash', 'bili-media-dedupler' ) }
+					? __( 'Emptying…', 'bili-duplicate-media-cleaner' )
+					: __( 'Empty Trash', 'bili-duplicate-media-cleaner' ) }
 			</button>
 
 			<Modal
 				isOpen={ confirmOpen }
 				onClose={ () => setConfirmOpen( false ) }
 				onConfirm={ handleEmptyTrash }
-				title={ __( 'Empty trash?', 'bili-media-dedupler' ) }
+				title={ __( 'Empty trash?', 'bili-duplicate-media-cleaner' ) }
 				message={ __(
 					'This will permanently delete all media from the trash. This cannot be undone. Are you sure you want to continue?',
-					'bili-media-dedupler'
+					'bili-duplicate-media-cleaner'
 				) }
-				confirmLabel={ __( 'Empty trash', 'bili-media-dedupler' ) }
-				cancelLabel={ __( 'Cancel', 'bili-media-dedupler' ) }
+				confirmLabel={ __(
+					'Empty trash',
+					'bili-duplicate-media-cleaner'
+				) }
+				cancelLabel={ __( 'Cancel', 'bili-duplicate-media-cleaner' ) }
 				isLoading={ isSubmitting }
 			/>
 
@@ -176,9 +188,12 @@ export const EmptyTrash = () => {
 				isOpen={ errorOpen }
 				onClose={ () => setErrorOpen( false ) }
 				onConfirm={ () => setErrorOpen( false ) }
-				title={ __( 'Something went wrong', 'bili-media-dedupler' ) }
+				title={ __(
+					'Something went wrong',
+					'bili-duplicate-media-cleaner'
+				) }
 				message={ errorMessage }
-				confirmLabel={ __( 'OK', 'bili-media-dedupler' ) }
+				confirmLabel={ __( 'OK', 'bili-duplicate-media-cleaner' ) }
 				showCancel={ false }
 				variant="primary"
 			/>

@@ -1,4 +1,4 @@
-=== Bili Media Dedupler ===
+=== Bili Duplicate Media Cleaner ===
 Contributors: biliplugins
 Tags: duplicate images, media library, duplicate files, wp-cli, storage
 Requires at least: 6.9
@@ -8,11 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Merge exact duplicate files in the media library. Undo it later without losing post edits. Exclude files by keyword, or clean up from WP-CLI.
+Find and remove duplicate images and files. Your posts keep working, and you can bring a file back without losing your edits.
 
 == Description ==
 
-**Bili Media Dedupler** finds files that were uploaded more than once and removes the extra copies. Posts that used a removed copy switch to the file you keep.
+**Bili Duplicate Media Cleaner** finds files that were uploaded more than once and removes the extra copies. Posts that used a removed copy switch to the file you keep.
 
 It is made for sites that keep changing after a cleanup, and for people who manage sites from the command line:
 
@@ -26,12 +26,12 @@ It is made for sites that keep changing after a cleanup, and for people who mana
 * Updates image blocks, classic content, gallery and playlist shortcodes, featured images, WooCommerce product galleries and URLs in custom fields. Drafts, scheduled and private posts, synced patterns and templates are included.
 * Moves removed copies to the plugin's own trash first. Restore them, or delete them for good.
 * Works in the background, so large libraries don't time out.
-* WP-CLI commands: `wp bili-dedupler scan`, `list-duplicates`, `remove-duplicates`, `empty-trash` and `config`.
+* WP-CLI commands: `wp bili-duplicate-media scan`, `list-duplicates`, `remove-duplicates`, `empty-trash` and `config`.
 
 == Installation ==
 
-1. In WordPress, go to **Plugins → Add New Plugin**, search for "Bili Media Dedupler", then install and activate it.
-2. Go to **Media → Media Dedupler** and start a scan.
+1. In WordPress, go to **Plugins → Add New Plugin**, search for "Bili Duplicate Media Cleaner", then install and activate it.
+2. Go to **Media → Duplicate Media Cleaner** and start a scan.
 3. Review the files found under **Media → Duplicates**.
 4. Remove the duplicates you don't need. Make a backup first if this is a live site.
 
