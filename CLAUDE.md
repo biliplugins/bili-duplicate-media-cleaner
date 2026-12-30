@@ -12,6 +12,7 @@ pnpm run lint:js
 pnpm run lint:css
 phpcs                 # needs WPCS 3 and PHPCompatibilityWP installed globally
 pnpm run plugin-zip   # ../bili-duplicate-media-cleaner.zip, without the paths in .zipignore
+SVN_DIR=/path/to/checkout pnpm run svn-trunk   # copy the zip's files to SVN trunk; does not commit
 ```
 
 There are no automated tests. PHP loads `assets/`, not `build/`: run `pnpm run build` before committing JS or CSS changes. `assets/admin.js` is written by hand.

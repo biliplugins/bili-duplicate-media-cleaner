@@ -14,6 +14,7 @@
 		"lint:js": "wp-scripts lint-js admin-ui assets/admin.js *.js",
 		"packages-update": "wp-scripts packages-update",
 		"plugin-zip": "SRC=$PWD && TMP=$(mktemp -d) && ln -s \"$SRC\" \"$TMP/bili-duplicate-media-cleaner\" && rm -f ../bili-duplicate-media-cleaner.zip && cd \"$TMP\" && zip -r \"$SRC/../bili-duplicate-media-cleaner.zip\" bili-duplicate-media-cleaner -x@\"$SRC/.zipignore\"",
+		"svn-trunk": "test -d \"$SVN_DIR/trunk\" && svn info \"$SVN_DIR\" > /dev/null && pnpm run plugin-zip && TMP=$(mktemp -d) && unzip -q ../bili-duplicate-media-cleaner.zip -d \"$TMP\" && rsync -rc --delete --exclude=.svn \"$TMP/bili-duplicate-media-cleaner/\" \"$SVN_DIR/trunk/\" && cd \"$SVN_DIR\" && svn add --force --no-ignore -q trunk && svn status trunk | sed -n 's/^! *//p' | while IFS= read -r FILE; do svn rm -q \"$FILE\"; done && svn status trunk",
 		"start": "concurrently \"wp-scripts start\" \"chokidar 'build/**/*' -c 'pnpm run sync:assets'\""
 	},
 	"dependencies": {
