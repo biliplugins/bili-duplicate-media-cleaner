@@ -11,5 +11,6 @@ bili-duplicate-media-cleaner/pnpm-workspace.yaml
 bili-duplicate-media-cleaner/postcss.config.js
 bili-duplicate-media-cleaner/tailwind.config.js
 bili-duplicate-media-cleaner/webpack.config.js
+bili-duplicate-media-cleaner/screenshot-*.png
 *.DS_Store
 *.map
