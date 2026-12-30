@@ -50,6 +50,11 @@ No. It only finds files that are exactly the same.
 
 Its settings are removed, but no media files are deleted. Files still in its trash will show in your media library again, so empty the trash first if you don't want them.
 
+== Screenshots ==
+
+1. Plugin dashboard: scan your media library and remove duplicates.
+2. More settings.
+
 == Source code ==
 
 The source code is on [GitHub](https://github.com/biliplugins/bili-duplicate-media-cleaner). To build it, run `pnpm install`, `composer install --no-dev` and `pnpm run build`. Background tasks use [Action Scheduler](https://actionscheduler.org/).
