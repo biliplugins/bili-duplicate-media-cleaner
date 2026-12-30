@@ -59,9 +59,9 @@ Its settings are removed. Scan results, trash records and backups stay in the da
 
 == Source code and building ==
 
-The admin screen is built from the files in `admin-ui/`, which are included in this plugin with the build configuration and lock files. The built files are in `assets/`. `assets/admin.js` is written by hand and is not built.
+The source code is public at [github.com/biliplugins/bili-duplicate-media-cleaner](https://github.com/biliplugins/bili-duplicate-media-cleaner). The admin screen is built from the files in `admin-ui/` in that repository. The built files are in `assets/`. `assets/admin.js` is written by hand and is not built.
 
-To build it yourself you need Node.js 20 or later, pnpm and Composer. In the plugin folder, run:
+To build it yourself you need Node.js 20 or later, pnpm and Composer. In a clone of the repository, run:
 
 1. `pnpm install`
 2. `composer install --no-dev`

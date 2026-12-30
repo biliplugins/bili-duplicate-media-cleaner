@@ -3,6 +3,7 @@ import {
 	TbArrowRight,
 	TbCopy,
 	TbDatabase,
+	TbHelp,
 	TbLoader2,
 	TbReload,
 	TbTrash,
@@ -35,6 +36,33 @@ function FormatBytes( { bytes, decimals = 1, spacer = ' ' } ) {
 
 	return text;
 }
+
+const Support = () => (
+	<div className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+		<TbHelp className="mt-1 size-5 shrink-0" aria-hidden />
+		<div className="flex grow flex-col justify-between gap-2 md:flex-row">
+			<div>
+				<h3 className="m-0 text-lg font-normal text-gray-900">
+					{ __( 'Contact Support', 'bili-duplicate-media-cleaner' ) }
+				</h3>
+				<p className="m-0 text-base text-gray-500">
+					{ __(
+						'Facing an issue or have a question? Ask us in the WordPress.org support forum',
+						'bili-duplicate-media-cleaner'
+					) }
+				</p>
+			</div>
+			<a
+				href="https://wordpress.org/support/plugin/bili-duplicate-media-cleaner/"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="shrink-0 text-base text-wp-blue hover:text-wp-blue-hover"
+			>
+				{ __( 'Get Help', 'bili-duplicate-media-cleaner' ) }
+			</a>
+		</div>
+	</div>
+);
 
 const Dashboard = () => {
 	const { data, isFetching, refetch, startIndexing, isStarting } =
@@ -195,6 +223,7 @@ const Dashboard = () => {
 					</div>
 				</div>
 			</div>
+			<Support />
 		</section>
 	);
 };

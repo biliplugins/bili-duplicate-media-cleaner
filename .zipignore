@@ -4,5 +4,12 @@ bili-duplicate-media-cleaner/.*
 bili-duplicate-media-cleaner/phpcs.xml.dist
 bili-duplicate-media-cleaner/node_modules/*
 bili-duplicate-media-cleaner/build/*
+bili-duplicate-media-cleaner/admin-ui/*
+bili-duplicate-media-cleaner/package.json
+bili-duplicate-media-cleaner/pnpm-lock.yaml
+bili-duplicate-media-cleaner/pnpm-workspace.yaml
+bili-duplicate-media-cleaner/postcss.config.js
+bili-duplicate-media-cleaner/tailwind.config.js
+bili-duplicate-media-cleaner/webpack.config.js
 *.DS_Store
 *.map
