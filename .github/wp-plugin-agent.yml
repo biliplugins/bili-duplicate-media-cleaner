@@ -1,0 +1,6 @@
+plugin:
+  slug: bili-duplicate-media-cleaner
+  main_file: bili-duplicate-media-cleaner.php
+  version_constant: BILIMD_VERSION
+notify:
+  assignee: BhargavBhandari90

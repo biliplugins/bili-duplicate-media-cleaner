@@ -1,0 +1,19 @@
+# Keep the same as .zipignore.
+/.*
+.git
+.github
+.claude
+CLAUDE.md
+AGENTS.md
+/phpcs.xml.dist
+/node_modules
+/build
+/admin-ui
+/package.json
+/pnpm-lock.yaml
+/pnpm-workspace.yaml
+/postcss.config.js
+/tailwind.config.js
+/webpack.config.js
+.DS_Store
+*.map
